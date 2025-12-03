@@ -134,3 +134,15 @@
 - [x] Build Settings panel
 - [x] Update App.tsx with new admin routes
 - [x] Test all admin features
+
+
+## Phase 16: AI Features Integration (In Progress)
+- [x] Build AI chatbot component with conversation history
+- [x] Create backend tRPC procedures for AI chat
+- [x] Implement product recommendation engine based on event type
+- [x] Add smart pricing suggestions for admins
+- [x] Build email response assistant for enquiries
+- [x] Integrate chatbot into public pages
+- [x] Add AI recommendations to product pages
+- [x] Test all AI features
+- [x] Write tests for AI functionality

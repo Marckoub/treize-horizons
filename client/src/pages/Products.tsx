@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Search, ArrowRight } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
+import AIRecommendations from "@/components/AIRecommendations";
 import { trpc } from "@/lib/trpc";
 import { APP_TITLE } from "@/const";
 
@@ -176,6 +177,13 @@ export default function Products() {
               )}
             </div>
           )}
+        </div>
+      </section>
+
+      {/* AI Recommendations */}
+      <section className="py-16 bg-background">
+        <div className="container">
+          <AIRecommendations />
         </div>
       </section>
 
