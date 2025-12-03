@@ -21,15 +21,24 @@ import {
 } from "@/components/ui/sidebar";
 import { getLoginUrl } from "@/const";
 import { useIsMobile } from "@/hooks/useMobile";
-import { LayoutDashboard, LogOut, PanelLeft, Users } from "lucide-react";
+import { LayoutDashboard, LogOut, PanelLeft, Users, Package, FolderTree, MessageSquare, Calendar, MapPin, Plus, Star, Image, Settings } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 
 const menuItems = [
-  { icon: LayoutDashboard, label: "Page 1", path: "/" },
-  { icon: Users, label: "Page 2", path: "/some-path" },
+  { icon: LayoutDashboard, label: "Dashboard", path: "/admin" },
+  { icon: Calendar, label: "Bookings", path: "/admin/bookings" },
+  { icon: MessageSquare, label: "Enquiries", path: "/admin/enquiries" },
+  { icon: Package, label: "Products", path: "/admin/products" },
+  { icon: FolderTree, label: "Categories", path: "/admin/categories" },
+  { icon: Users, label: "Customers", path: "/admin/customers" },
+  { icon: Plus, label: "Add-ons", path: "/admin/addons" },
+  { icon: MapPin, label: "Delivery Zones", path: "/admin/delivery-zones" },
+  { icon: Star, label: "Testimonials", path: "/admin/testimonials" },
+  { icon: Image, label: "Gallery", path: "/admin/gallery" },
+  { icon: Settings, label: "Settings", path: "/admin/settings" },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";

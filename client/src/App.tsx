@@ -23,6 +23,13 @@ const Privacy = lazy(() => import("./pages/Privacy"));
 const Quote = lazy(() => import("./pages/Quote"));
 const Booking = lazy(() => import("./pages/Booking"));
 
+// Admin pages
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const AdminBookings = lazy(() => import("./pages/admin/Bookings"));
+const AdminEnquiries = lazy(() => import("./pages/admin/Enquiries"));
+const AdminProducts = lazy(() => import("./pages/admin/Products"));
+const AdminCategories = lazy(() => import("./pages/admin/Categories"));
+
 // Loading component
 function PageLoader() {
   return (
@@ -59,6 +66,14 @@ function Router() {
         <Route path="/privacy" component={Privacy} />
         <Route path="/quote" component={Quote} />
         <Route path="/booking/:productSlug" component={Booking} />
+        
+        {/* Admin routes */}
+        <Route path="/admin" component={AdminDashboard} />
+        <Route path="/admin/bookings" component={AdminBookings} />
+        <Route path="/admin/enquiries" component={AdminEnquiries} />
+        <Route path="/admin/products" component={AdminProducts} />
+        <Route path="/admin/categories" component={AdminCategories} />
+        
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />
       </Switch>
