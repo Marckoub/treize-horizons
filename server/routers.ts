@@ -200,6 +200,22 @@ export const appRouter = router({
     getAll: adminProcedure.query(async () => {
       return await db.getAllBookings();
     }),
+    
+    getUnavailableDates: publicProcedure
+      .input(z.object({ productId: z.number() }))
+      .query(async ({ input }) => {
+        const allBookings = await db.getAllBookings();
+        // Return bookings for this product that are confirmed or paid
+        return allBookings
+          .filter(b => 
+            b.productId === input.productId && 
+            (b.status === 'confirmed' || b.status === 'paid' || b.status === 'completed')
+          )
+          .map(b => ({
+            startDate: b.startDate,
+            endDate: b.endDate,
+          }));
+      }),
     getById: adminProcedure
       .input(z.object({ id: z.number() }))
       .query(async ({ input }) => {
@@ -227,11 +243,12 @@ export const appRouter = router({
         productId: z.number(),
         startDate: z.date(),
         endDate: z.date(),
+        deliveryZoneId: z.number(),
+        addOnIds: z.array(z.number()).optional(),
         eventType: z.string().optional(),
-        eventAddress: z.string(),
-        postcode: z.string(),
-        addOns: z.array(z.object({ id: z.number(), quantity: z.number() })).optional(),
-        notes: z.string().optional(),
+        guestCount: z.number().optional(),
+        specialRequests: z.string().optional(),
+        totalPrice: z.number(),
       }))
       .mutation(async ({ input }) => {
         const database = await getDb();
@@ -261,24 +278,11 @@ export const appRouter = router({
           customer = { id: Number(result.insertId), name: input.customerName, email: input.customerEmail, phone: input.customerPhone, createdAt: new Date(), updatedAt: new Date() };
         }
 
-        // Calculate pricing
-        const product = await db.getProductBySlug('');
-        const deliveryFee = await db.getDeliveryFeeByPostcode(input.postcode) || 0;
-        
-        let subtotal = (product?.basePrice || 0);
-        
-        // Add add-ons pricing
-        if (input.addOns && input.addOns.length > 0) {
-          const addOnsList = await db.getActiveAddOns();
-          for (const selectedAddOn of input.addOns) {
-            const addOn = addOnsList.find(a => a.id === selectedAddOn.id);
-            if (addOn) {
-              subtotal += addOn.price * selectedAddOn.quantity;
-            }
-          }
+        // Get delivery zone info
+        const deliveryZone = await db.getDeliveryZoneById(input.deliveryZoneId);
+        if (!deliveryZone) {
+          throw new TRPCError({ code: 'BAD_REQUEST', message: 'Invalid delivery zone' });
         }
-
-        const totalAmount = subtotal + deliveryFee;
 
         // Create booking
         const [bookingResult] = await database.insert(schema.bookings).values({
@@ -286,28 +290,28 @@ export const appRouter = router({
           productId: input.productId,
           startDate: input.startDate,
           endDate: input.endDate,
-          eventType: input.eventType,
-          eventAddress: input.eventAddress,
-          postcode: input.postcode,
-          subtotal,
-          deliveryFee,
-          totalAmount,
-          notes: input.notes,
+          eventType: input.eventType || 'other',
+          eventAddress: deliveryZone.name,
+          postcode: '',
+          subtotal: input.totalPrice - deliveryZone.deliveryFee,
+          deliveryFee: deliveryZone.deliveryFee,
+          totalAmount: input.totalPrice,
+          notes: input.specialRequests || '',
           status: 'enquiry',
         });
 
         const bookingId = Number(bookingResult.insertId);
 
         // Add booking add-ons
-        if (input.addOns && input.addOns.length > 0) {
+        if (input.addOnIds && input.addOnIds.length > 0) {
           const addOnsList = await db.getActiveAddOns();
-          for (const selectedAddOn of input.addOns) {
-            const addOn = addOnsList.find(a => a.id === selectedAddOn.id);
+          for (const addOnId of input.addOnIds) {
+            const addOn = addOnsList.find((a) => a.id === addOnId);
             if (addOn) {
               await database.insert(schema.bookingAddOns).values({
                 bookingId,
-                addOnId: selectedAddOn.id,
-                quantity: selectedAddOn.quantity,
+                addOnId: addOn.id,
+                quantity: 1,
                 price: addOn.price,
               });
             }
@@ -338,8 +342,11 @@ export const appRouter = router({
 
   // Delivery Zones
   deliveryZones: router({
-    getAll: adminProcedure.query(async () => {
+    getAll: publicProcedure.query(async () => {
       return await db.getAllDeliveryZones();
+    }),
+    getActive: publicProcedure.query(async () => {
+      return await db.getActiveDeliveryZones();
     }),
     getFee: publicProcedure
       .input(z.object({ postcode: z.string() }))

@@ -208,11 +208,23 @@ export async function getCustomerByEmail(email: string) {
   return result[0];
 }
 
-// Delivery Zones
+export async function getActiveDeliveryZones() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(deliveryZones).where(eq(deliveryZones.isActive, true));
+}
+
 export async function getAllDeliveryZones() {
   const db = await getDb();
   if (!db) return [];
-  return await db.select().from(deliveryZones).orderBy(asc(deliveryZones.name));
+  return await db.select().from(deliveryZones);
+}
+
+export async function getDeliveryZoneById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(deliveryZones).where(eq(deliveryZones.id, id)).limit(1);
+  return result[0];
 }
 
 export async function getDeliveryFeeByPostcode(postcode: string) {

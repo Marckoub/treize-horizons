@@ -31,6 +31,19 @@ function createAdminContext(): TrpcContext {
   return ctx;
 }
 
+function createPublicContext(): TrpcContext {
+  return {
+    user: undefined,
+    req: {
+      protocol: "https",
+      headers: {},
+    } as TrpcContext["req"],
+    res: {
+      clearCookie: () => {},
+    } as TrpcContext["res"],
+  };
+}
+
 function createUserContext(): TrpcContext {
   const user: AuthenticatedUser = {
     id: 2,

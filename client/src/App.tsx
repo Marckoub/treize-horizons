@@ -22,7 +22,7 @@ const FAQ = lazy(() => import("./pages/FAQ"));
 const Terms = lazy(() => import("./pages/Terms"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Quote = lazy(() => import("./pages/Quote"));
-const Booking = lazy(() => import("./pages/Booking"));
+const BookingFlow = lazy(() => import("./pages/BookingFlow"));
 
 // Admin pages
 const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
@@ -72,7 +72,7 @@ function Router() {
         <Route path="/terms" component={Terms} />
         <Route path="/privacy" component={Privacy} />
         <Route path="/quote" component={Quote} />
-        <Route path="/booking/:productSlug" component={Booking} />
+        <Route path="/booking/:productSlug" component={BookingFlow} />
         
         {/* Admin routes */}
         <Route path="/admin" component={AdminDashboard} />
