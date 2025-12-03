@@ -1,0 +1,109 @@
+# Treize Horizons - Project TODO
+
+## Phase 1: Foundation & Configuration
+- [x] Update branding from Luxeevents to Treize Horizons
+- [x] Configure database schema for event hire platform
+- [x] Set up seed data for Bubble Tents category
+- [x] Configure environment and constants
+
+## Phase 2: Core Features
+- [x] Implement category management with single category display
+- [x] Build product catalog with filtering
+- [x] Create product detail pages
+- [ ] Implement booking flow (date selection, add-ons, quote, customer details)
+- [ ] Add availability calendar
+- [x] Implement delivery zone management
+- [x] Add customer management
+- [x] Build enquiry system
+
+## Phase 3: Admin Dashboard
+- [ ] Create admin layout with sidebar navigation
+- [ ] Build dashboard overview
+- [ ] Implement bookings management
+- [ ] Add customers management interface
+- [ ] Create categories management (for future additions)
+- [ ] Build products management
+- [ ] Add enquiries management
+- [ ] Implement settings panel
+
+## Phase 4: Authentication Enhancement
+- [ ] Make OAuth system portable for external hosting
+- [ ] Add authentication documentation
+- [ ] Implement role-based access control
+- [ ] Add admin protection for dashboard routes
+
+## Phase 5: Performance Optimization
+- [x] Implement lazy loading for routes
+- [x] Add code splitting
+- [ ] Optimize images with proper loading strategies
+- [ ] Add loading states and skeleton screens
+- [x] Implement error boundaries
+
+## Phase 6: SEO & Accessibility
+- [ ] Add meta tags for all pages
+- [ ] Implement structured data (Schema.org)
+- [ ] Create sitemap
+- [ ] Add robots.txt
+- [ ] Improve ARIA labels
+- [ ] Enhance keyboard navigation
+- [ ] Add alt text for images
+
+## Phase 7: Enhanced Features
+- [x] Implement search functionality
+- [x] Add advanced filtering and sorting
+- [x] Create gallery page
+- [x] Build testimonials system
+- [x] Add FAQ page
+- [x] Create How It Works page
+- [x] Build About page
+- [x] Add Contact form
+- [x] Implement Terms and Privacy pages
+
+## Phase 8: Mobile & Responsive Design
+- [ ] Optimize navigation for mobile
+- [ ] Improve touch interactions
+- [ ] Enhance responsive layouts
+- [ ] Test on multiple screen sizes
+- [ ] Optimize forms for mobile input
+
+## Phase 9: AI Integration
+- [ ] Set up AI infrastructure
+- [ ] Implement AI chatbot for customer support
+- [ ] Add AI product recommendations
+- [ ] Create AI email response suggestions for admin
+- [ ] Implement smart pricing suggestions
+- [ ] Build event planning assistant
+- [ ] Add image analysis for gallery uploads
+
+## Phase 10: Code Quality
+- [ ] Refactor large components
+- [ ] Add comprehensive error handling
+- [ ] Implement TypeScript strict mode
+- [ ] Add input validation with Zod
+- [ ] Create reusable UI components
+- [ ] Add code comments and documentation
+
+## Phase 11: Testing
+- [ ] Write unit tests for database queries
+- [ ] Add integration tests for booking flow
+- [ ] Test authentication flows
+- [ ] Test admin operations
+- [ ] Test AI features
+- [ ] Cross-browser testing
+
+## Phase 12: Deployment & Documentation
+- [ ] Create deployment configuration
+- [ ] Write deployment documentation
+- [ ] Add environment setup guide
+- [ ] Create user guide
+- [ ] Write admin guide
+- [ ] Add API documentation
+- [ ] Create README with setup instructions
+
+## Phase 13: GitHub Integration
+- [ ] Create GitHub repository
+- [ ] Set up .gitignore
+- [ ] Add LICENSE
+- [ ] Commit all code
+- [ ] Push to remote repository
+- [ ] Add repository documentation

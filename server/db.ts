@@ -1,11 +1,14 @@
-import { eq } from "drizzle-orm";
+import { eq, and, gte, lte, desc, asc, like, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  InsertUser, users, categories, products, addOns, customers, bookings, 
+  bookingAddOns, availabilityBlocks, deliveryZones, enquiries, testimonials, 
+  galleryImages, siteSettings 
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -85,8 +88,196 @@ export async function getUserByOpenId(openId: string) {
   }
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Categories
+export async function getAllCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(categories).orderBy(asc(categories.displayOrder));
+}
+
+export async function getActiveCategories() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(categories)
+    .where(eq(categories.isActive, true))
+    .orderBy(asc(categories.displayOrder));
+}
+
+export async function getCategoryBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(categories).where(eq(categories.slug, slug)).limit(1);
+  return result[0];
+}
+
+// Products
+export async function getAllProducts() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products).orderBy(desc(products.createdAt));
+}
+
+export async function getActiveProducts() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products)
+    .where(eq(products.isActive, true))
+    .orderBy(desc(products.createdAt));
+}
+
+export async function getProductsByCategory(categoryId: number) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products)
+    .where(and(eq(products.categoryId, categoryId), eq(products.isActive, true)))
+    .orderBy(desc(products.createdAt));
+}
+
+export async function getProductBySlug(slug: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(products).where(eq(products.slug, slug)).limit(1);
+  return result[0];
+}
+
+export async function searchProducts(query: string) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(products)
+    .where(and(
+      eq(products.isActive, true),
+      sql`(${products.name} LIKE ${`%${query}%`} OR ${products.description} LIKE ${`%${query}%`})`
+    ))
+    .orderBy(desc(products.createdAt));
+}
+
+// Add-ons
+export async function getAllAddOns() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(addOns).orderBy(asc(addOns.name));
+}
+
+export async function getActiveAddOns() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(addOns)
+    .where(eq(addOns.isActive, true))
+    .orderBy(asc(addOns.name));
+}
+
+// Bookings
+export async function getAllBookings() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(bookings).orderBy(desc(bookings.createdAt));
+}
+
+export async function getBookingById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(bookings).where(eq(bookings.id, id)).limit(1);
+  return result[0];
+}
+
+export async function getBookingsByDateRange(productId: number, startDate: Date, endDate: Date) {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(bookings)
+    .where(and(
+      eq(bookings.productId, productId),
+      gte(bookings.endDate, startDate),
+      lte(bookings.startDate, endDate)
+    ));
+}
+
+// Customers
+export async function getAllCustomers() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(customers).orderBy(desc(customers.createdAt));
+}
+
+export async function getCustomerByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+  const result = await db.select().from(customers).where(eq(customers.email, email)).limit(1);
+  return result[0];
+}
+
+// Delivery Zones
+export async function getAllDeliveryZones() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(deliveryZones).orderBy(asc(deliveryZones.name));
+}
+
+export async function getDeliveryFeeByPostcode(postcode: string) {
+  const db = await getDb();
+  if (!db) return null;
+  
+  const normalizedPostcode = postcode.toUpperCase().replace(/\s/g, '');
+  const zones = await db.select().from(deliveryZones).where(eq(deliveryZones.isActive, true));
+  
+  for (const zone of zones) {
+    if (normalizedPostcode.startsWith(zone.postcodePrefix.toUpperCase())) {
+      return zone.deliveryFee;
+    }
+  }
+  
+  return null;
+}
+
+// Enquiries
+export async function getAllEnquiries() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(enquiries).orderBy(desc(enquiries.createdAt));
+}
+
+// Testimonials
+export async function getApprovedTestimonials() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(testimonials)
+    .where(and(eq(testimonials.isApproved, true), eq(testimonials.isVisible, true)))
+    .orderBy(desc(testimonials.createdAt));
+}
+
+export async function getAllTestimonials() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(testimonials).orderBy(desc(testimonials.createdAt));
+}
+
+// Gallery
+export async function getVisibleGalleryImages() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(galleryImages)
+    .where(eq(galleryImages.isVisible, true))
+    .orderBy(asc(galleryImages.sortOrder));
+}
+
+export async function getAllGalleryImages() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(galleryImages).orderBy(asc(galleryImages.sortOrder));
+}
+
+// Site Settings
+export async function getSetting(key: string) {
+  const db = await getDb();
+  if (!db) return null;
+  const result = await db.select().from(siteSettings).where(eq(siteSettings.settingKey, key)).limit(1);
+  return result[0]?.settingValue || null;
+}
+
+export async function getAllSettings() {
+  const db = await getDb();
+  if (!db) return [];
+  return await db.select().from(siteSettings);
+}
