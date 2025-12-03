@@ -345,6 +345,35 @@ export const appRouter = router({
         const fee = await db.getDeliveryFeeByPostcode(input.postcode);
         return { fee };
       }),
+    create: adminProcedure
+      .input(z.object({
+        name: z.string(),
+        postcodePrefix: z.string(),
+        deliveryFee: z.number(),
+        isActive: z.boolean(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.createDeliveryZone(input);
+        return { success: true };
+      }),
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        name: z.string().optional(),
+        postcodePrefix: z.string().optional(),
+        deliveryFee: z.number().optional(),
+        isActive: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateDeliveryZone(input);
+        return { success: true };
+      }),
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteDeliveryZone(input.id);
+        return { success: true };
+      }),
   }),
 
   // Enquiries
@@ -395,6 +424,22 @@ export const appRouter = router({
         await database.update(schema.testimonials).set({ isApproved: true }).where(eq(schema.testimonials.id, input.id));
         return { success: true };
       }),
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        isApproved: z.boolean().optional(),
+        isVisible: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateTestimonial(input);
+        return { success: true };
+      }),
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteTestimonial(input.id);
+        return { success: true };
+      }),
   }),
 
   // Gallery
@@ -405,6 +450,32 @@ export const appRouter = router({
     getAll: adminProcedure.query(async () => {
       return await db.getAllGalleryImages();
     }),
+    create: adminProcedure
+      .input(z.object({
+        imageUrl: z.string(),
+        title: z.string().optional(),
+        description: z.string().optional(),
+        isVisible: z.boolean(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.createGalleryImage(input);
+        return { success: true };
+      }),
+    update: adminProcedure
+      .input(z.object({
+        id: z.number(),
+        isVisible: z.boolean().optional(),
+      }))
+      .mutation(async ({ input }) => {
+        await db.updateGalleryImage(input);
+        return { success: true };
+      }),
+    delete: adminProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ input }) => {
+        await db.deleteGalleryImage(input.id);
+        return { success: true };
+      }),
   }),
 
   // Settings

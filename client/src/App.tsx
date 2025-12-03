@@ -29,6 +29,12 @@ const AdminBookings = lazy(() => import("./pages/admin/Bookings"));
 const AdminEnquiries = lazy(() => import("./pages/admin/Enquiries"));
 const AdminProducts = lazy(() => import("./pages/admin/Products"));
 const AdminCategories = lazy(() => import("./pages/admin/Categories"));
+const AdminCustomers = lazy(() => import("./pages/admin/Customers"));
+const AdminAddOns = lazy(() => import("./pages/admin/AddOns"));
+const AdminDeliveryZones = lazy(() => import("./pages/admin/DeliveryZones"));
+const AdminTestimonials = lazy(() => import("./pages/admin/TestimonialsAdmin"));
+const AdminGallery = lazy(() => import("./pages/admin/GalleryAdmin"));
+const AdminSettings = lazy(() => import("./pages/admin/Settings"));
 
 // Loading component
 function PageLoader() {
@@ -73,6 +79,12 @@ function Router() {
         <Route path="/admin/enquiries" component={AdminEnquiries} />
         <Route path="/admin/products" component={AdminProducts} />
         <Route path="/admin/categories" component={AdminCategories} />
+        <Route path="/admin/customers" component={AdminCustomers} />
+        <Route path="/admin/addons" component={AdminAddOns} />
+        <Route path="/admin/delivery-zones" component={AdminDeliveryZones} />
+        <Route path="/admin/testimonials" component={AdminTestimonials} />
+        <Route path="/admin/gallery" component={AdminGallery} />
+        <Route path="/admin/settings" component={AdminSettings} />
         
         <Route path="/404" component={NotFound} />
         <Route component={NotFound} />

@@ -2,7 +2,7 @@ import { eq, and, gte, lte, desc, asc, like, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   InsertUser, users, categories, products, addOns, customers, bookings, 
-  bookingAddOns, availabilityBlocks, deliveryZones, enquiries, testimonials, 
+  bookingAddOns, availabilityBlocks, deliveryZones, InsertDeliveryZone, enquiries, testimonials, 
   galleryImages, siteSettings 
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -231,6 +231,25 @@ export async function getDeliveryFeeByPostcode(postcode: string) {
   return null;
 }
 
+export async function createDeliveryZone(data: InsertDeliveryZone) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(deliveryZones).values(data);
+}
+
+export async function updateDeliveryZone(data: { id: number; name?: string; postcodePrefix?: string; deliveryFee?: number; isActive?: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { id, ...updates } = data;
+  await db.update(deliveryZones).set(updates).where(eq(deliveryZones.id, id));
+}
+
+export async function deleteDeliveryZone(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(deliveryZones).where(eq(deliveryZones.id, id));
+}
+
 // Enquiries
 export async function getAllEnquiries() {
   const db = await getDb();
@@ -253,6 +272,19 @@ export async function getAllTestimonials() {
   return await db.select().from(testimonials).orderBy(desc(testimonials.createdAt));
 }
 
+export async function updateTestimonial(data: { id: number; isApproved?: boolean; isVisible?: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { id, ...updates } = data;
+  await db.update(testimonials).set(updates).where(eq(testimonials.id, id));
+}
+
+export async function deleteTestimonial(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(testimonials).where(eq(testimonials.id, id));
+}
+
 // Gallery
 export async function getVisibleGalleryImages() {
   const db = await getDb();
@@ -266,6 +298,25 @@ export async function getAllGalleryImages() {
   const db = await getDb();
   if (!db) return [];
   return await db.select().from(galleryImages).orderBy(asc(galleryImages.sortOrder));
+}
+
+export async function createGalleryImage(data: { imageUrl: string; title?: string; description?: string; isVisible: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.insert(galleryImages).values(data);
+}
+
+export async function updateGalleryImage(data: { id: number; isVisible?: boolean }) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  const { id, ...updates } = data;
+  await db.update(galleryImages).set(updates).where(eq(galleryImages.id, id));
+}
+
+export async function deleteGalleryImage(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+  await db.delete(galleryImages).where(eq(galleryImages.id, id));
 }
 
 // Site Settings
